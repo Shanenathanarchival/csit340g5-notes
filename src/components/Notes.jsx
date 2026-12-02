@@ -9,18 +9,9 @@ const emptyForm = {
 }
 
 function Notes() {
-    // const [notes, setNotes] = useState(() => {
-    //     const saved = localStorage.getItem('notes')
-    //     if (!saved) return startingNotes
-    //     try {
-    //         const parsed = JSON.parse(saved)
-    //         return Array.isArray(parsed) ? parsed : startingNotes
-    //     } catch {
-    //         return startingNotes
-    //     }
-    // })
     const [notes, setNotes] = useState([])
-
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
     const [form, setForm] = useState(() => {
         const savedDraft = localStorage.getItem('draft')
         return savedDraft ? JSON.parse(savedDraft) : emptyForm
@@ -30,18 +21,25 @@ function Notes() {
     const titleRef = useRef(null)
 
     useEffect(() => {
-    //     const id = setTimeout(() => {
-    //         localStorage.setItem('notes', JSON.stringify(notes))
-    //     }, 700)
-    //     return () => clearTimeout(id)
-    // }, [notes])
+        let ignore = false
         async function loadNotes() {
-        const res = await fetch(API_URL + '/notes')
-        const data = await res.json()
-        setNotes(data)
+            try {
+                const res = await fetch(API_URL + '/notes')
+                if (!res.ok) {
+                throw new Error('The server answered ' + res.status)
+                }
+                const data = await res.json()
+                if (!ignore) setNotes(data)
+            } catch (err) {
+                if (!ignore) setError(err.message)
+            }
+            if (!ignore) setLoading(false)
         }
     
         loadNotes()
+        return () => {
+            ignore = true
+        }
     }, [])
 
     useEffect(() => {
@@ -147,7 +145,9 @@ function Notes() {
                     </li>
                 ))}
             </ul>
-            {filteredNotes.length === 0 && (
+            {loading && <p className="text-lg text-[#949494]">Loading notes...</p>}
+            {error && <p className="text-lg text-[#b83f45]">{error}</p>}
+            {!loading && !error && filteredNotes.length === 0 && (
                 <p className="text-lg text-[#949494]">No notes found</p>
             )}
         </section>
