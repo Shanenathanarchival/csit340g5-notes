@@ -19,20 +19,34 @@ app.get('/notes', async (req, res) => {
         res.json(data)
     })
 
-    app.post('/notes', async (req, res) => {
-    const { title, body } = req.body
-    const { data, error } = await supabase
-        .from('notes')
-        .insert({ title, body })
-        .select()
-        .single()
-    if (error) {
-        return res.status(500).json({ error: error.message })
-    }
-    res.status(201).json(data)
-    })
+app.post('/notes', async (req, res) => {
+const { title, body } = req.body
+const { data, error } = await supabase
+    .from('notes')
+    .insert({ title, body })
+    .select()
+    .single()
+if (error) {
+    return res.status(500).json({ error: error.message })
+}
+res.status(201).json(data)
+})
 
-    app.listen(3000, (error) => {
-        if (error) throw error
-            console.log('Server running at http://localhost:3000')
-    })
+app.listen(3000, (error) => {
+    if (error) throw error
+        console.log('Server running at http://localhost:3000')
+})
+
+app.delete('/notes/:id', async (req, res) => {
+const { id } = req.params
+const { error } = await supabase
+    .from('notes')
+    .delete()
+    .eq('id', id)
+
+if (error) {
+    return res.status(500).json({ error: error.message })
+}
+
+res.status(204).end()
+})
