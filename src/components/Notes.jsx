@@ -57,16 +57,28 @@ function Notes() {
         setForm({...form, [e.target.name]: e.target.value})
     }
 
-    function handleSubmit(e) {
+    async function handleSubmit(e) {
         e.preventDefault()
-        const trimmed = form.body.trim()
-        if (trimmed === '') {
-            return
+        const title = form.title.trim()
+        const body = form.body.trim()
+        if (!title || !body) return
+ 
+        try {
+        const res = await fetch(API_URL + '/notes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, body }),
+        })
+        if (!res.ok) {
+            throw new Error('The server answered ' + res.status)
         }
-        const newNote = { id: crypto.randomUUID(), title: form.title, body: trimmed }
+        const newNote = await res.json()
         setNotes([...notes, newNote])
-        setForm({ ...emptyForm })
+        setForm({ title: '', body: '' })
         titleRef.current.focus()
+        } catch (err) {
+            setError(err.message)
+        }
     }
 
     const handleDelete = useCallback((id) => {
@@ -125,17 +137,6 @@ function Notes() {
                     <li 
                         key={note.id} 
                         className="relative min-h-32 bg-white px-6 py-5 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
-                            {/* <NoteCard
-                                title={note.title}
-                                body={note.body}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => handleDelete(note.id)}
-                                className="absolute top-4 right-5 cursor-pointer text-[26px] leading-none text-[#949494] hover:text-[#c18585]"
-                            >
-                                x
-                            </button> */}
                             <NoteCard
                                 id={note.id}
                                 title={note.title}
