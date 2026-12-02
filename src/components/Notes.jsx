@@ -1,18 +1,7 @@
 import NoteCard from './NoteCard.jsx'
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 
-const startingNotes = [
-  {
-    id: 1,
-    title: 'Review map and filter',
-    body: 'Redo the TodoMVC steps without looking at the guide.',
-  },
-  {
-    id: 2,
-    title: 'Prepare for the quiz',
-    body: 'Practice writing one handler for many inputs.',
-  },
-]
+const API_URL = import.meta.env.VITE_API_URL
 
 const emptyForm = {
   title: '',
@@ -20,18 +9,17 @@ const emptyForm = {
 }
 
 function Notes() {
-    // const [notes, setNotes] = useState([
-    // ])
-    const [notes, setNotes] = useState(() => {
-        const saved = localStorage.getItem('notes')
-        if (!saved) return startingNotes
-        try {
-            const parsed = JSON.parse(saved)
-            return Array.isArray(parsed) ? parsed : startingNotes
-        } catch {
-            return startingNotes
-        }
-    })
+    // const [notes, setNotes] = useState(() => {
+    //     const saved = localStorage.getItem('notes')
+    //     if (!saved) return startingNotes
+    //     try {
+    //         const parsed = JSON.parse(saved)
+    //         return Array.isArray(parsed) ? parsed : startingNotes
+    //     } catch {
+    //         return startingNotes
+    //     }
+    // })
+    const [notes, setNotes] = useState([])
 
     const [form, setForm] = useState(() => {
         const savedDraft = localStorage.getItem('draft')
@@ -42,11 +30,19 @@ function Notes() {
     const titleRef = useRef(null)
 
     useEffect(() => {
-        const id = setTimeout(() => {
-            localStorage.setItem('notes', JSON.stringify(notes))
-        }, 700)
-        return () => clearTimeout(id)
-    }, [notes])
+    //     const id = setTimeout(() => {
+    //         localStorage.setItem('notes', JSON.stringify(notes))
+    //     }, 700)
+    //     return () => clearTimeout(id)
+    // }, [notes])
+        async function loadNotes() {
+        const res = await fetch(API_URL + '/notes')
+        const data = await res.json()
+        setNotes(data)
+        }
+    
+        loadNotes()
+    }, [])
 
     useEffect(() => {
         const id = setTimeout(() => {
